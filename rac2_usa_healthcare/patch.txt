@@ -1,0 +1,7 @@
+#- name: USA Healthcare
+#- author: Alados5
+#- href: https://github.com/MichaelRelaxen/racman
+#- version: 0.1
+#- description: Pay for every Nanotech gained. 
+
+automation: main.lua

@@ -1,0 +1,73 @@
+-----------------------------------
+-- USA HEALTHCARE MOD BY ALADOS5 --
+-----------------------------------
+
+-- To customize the configuration parameters, check the config.lua file
+-- This is the main code of the mod, if you find any bugs feel free to let me know!
+
+require 'config'
+
+-- Clamp parameter limits
+function clampParameters()
+	-- Minimum price: 0 bolts
+	hp_price = math.floor(hp_price)
+	if hp_price < 0 then
+		hp_price = 0
+	end
+	
+end
+
+function OnLoad()
+	prev_hp = ratchet.health
+	current_bolts = ratchet.bolts
+	totalRollback = 0
+	
+	clampParameters()
+	
+	print("Price per Nanotech: "..hp_price.." bolts")
+	
+	if unloadRollback then
+		print("Will roll back bolts on unload")
+	end
+	
+	print("Loaded!")
+end
+
+function OnTick(ticks)
+	current_hp = ratchet.health
+	
+	-- Precompute heal price
+	delta = (current_hp-prev_hp)*hp_price
+	
+	if delta > 0 then
+		current_bolts = ratchet.bolts
+		
+		-- Not enough money to pay for the heal: remove additional health
+		-- And correct delta to actual healed amount times price
+		if current_bolts < delta then
+			payable_hp = math.floor(current_bolts/hp_price)
+			ratchet.health = math.max(prev_hp+payable_hp, 1)
+			
+			delta = payable_hp * hp_price
+		end
+		
+		-- Apply charges
+		ratchet.bolts = current_bolts - delta
+		totalRollback = totalRollback + delta
+
+	end
+	
+	-- Refresh variables
+	prev_hp = current_hp
+end
+
+function OnUnload()
+	if unloadRollback then
+		print("Total rollback: "..totalRollback.." bolts")
+		ratchet.bolts = ratchet.bolts + totalRollback
+	else
+		print("Total rollback was: "..totalRollback.." bolts (not applied)")
+	end
+	
+	print("Unloaded!")
+end
